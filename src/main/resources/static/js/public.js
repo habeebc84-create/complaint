@@ -64,7 +64,14 @@ if (loginForm) {
   const params = new URLSearchParams(location.search);
   if (params.get("registered")) { msg.replaceChildren(h("div", { class: "alert alert-ok" }, "Account created. Please sign in.")); msg.hidden = false; }
   if (params.get("expired")) { msg.replaceChildren(h("div", { class: "alert alert-info" }, "Please sign in to continue.")); msg.hidden = false; }
-  api("/api/auth/me").then((me) => { if (me.authenticated && me.role === portal) location.replace(home); }).catch(() => {});
+  function continueToPortal(me) {
+    const accountPage = portal === "DEPARTMENT" ? "profile" : "settings";
+    const destination = me.mustChangePassword
+      ? `${prefix}${accountPage}.html?changePassword=1`
+      : safeNext(params.get("next"), home, prefix);
+    location.replace(destination);
+  }
+  api("/api/auth/me").then((me) => { if (me.authenticated && me.role === portal) continueToPortal(me); }).catch(() => {});
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = loginForm.querySelector("button[type=submit]");
@@ -73,10 +80,7 @@ if (loginForm) {
     busy(btn, true, "Signing in…");
     try {
       const me = await api("/api/auth/login", { method: "POST", body: { identifier, password, portal } });
-      let next = safeNext(params.get("next"), home);
-      if (!next.startsWith(prefix)) next = home;
-      if (me.mustChangePassword) next = portal === "DEPARTMENT" ? "/department/profile.html?changePassword=1" : `${prefix}settings.html?changePassword=1`;
-      location.href = next;
+      continueToPortal(me);
     } catch (err) {
       showError(msg, err);
       loginForm.password.value = "";

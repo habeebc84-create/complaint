@@ -80,13 +80,18 @@ public class SecurityConfig {
         String path = req.getRequestURI();
         if (path.startsWith("/api/")) {
             json(res, 401, "UNAUTHENTICATED", "Please sign in");
-        } else if (path.equals("/admin") || path.startsWith("/admin/")) {
-            res.sendRedirect("/admin-login.html");
-        } else if (path.equals("/department") || path.startsWith("/department/")) {
-            res.sendRedirect("/department-login.html");
-        } else {
-            res.sendRedirect("/student-login.html?next=" + java.net.URLEncoder.encode(path, java.nio.charset.StandardCharsets.UTF_8));
+            return;
         }
+        String loginPage = "/student-login.html";
+        if (path.equals("/admin") || path.startsWith("/admin/")) {
+            loginPage = "/admin-login.html";
+        } else if (path.equals("/department") || path.startsWith("/department/")) {
+            loginPage = "/department-login.html";
+        }
+        String query = req.getQueryString();
+        String destination = query == null ? path : path + "?" + query;
+        res.sendRedirect(loginPage + "?next="
+                + java.net.URLEncoder.encode(destination, java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private static void denied(HttpServletRequest req, HttpServletResponse res) throws IOException {

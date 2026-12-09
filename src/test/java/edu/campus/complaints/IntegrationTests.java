@@ -105,6 +105,14 @@ class IntegrationTests {
                 .andExpect(redirectedUrl("/student/dashboard.html"));
     }
 
+    @Test void signInRedirectPreservesComplaintLinkForEveryPortal() throws Exception {
+        for (String portal : List.of("student", "admin", "department")) {
+            mvc.perform(get("/" + portal + "/complaint.html?id=CMP-2026-00001"))
+                    .andExpect(redirectedUrl("/" + portal + "-login.html?next=%2F" + portal
+                            + "%2Fcomplaint.html%3Fid%3DCMP-2026-00001"));
+        }
+    }
+
     @Test void loginErrorsAreGenericAndPortalMustMatch() throws Exception {
         register("REG1001", "a@test.local");
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)

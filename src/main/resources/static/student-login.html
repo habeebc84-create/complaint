@@ -39,7 +39,7 @@
 <h1>Student login</h1>
 <p class="muted">Sign in to submit and track your complaints.</p>
 <div id="form-msg" hidden></div>
-<form id="login-form" novalidate data-portal="STUDENT">
+<form method="post" action="/api/auth/login" id="login-form" novalidate data-portal="STUDENT">
   <div class="field"><label for="identifier">Email or register number</label><input id="identifier" name="identifier" required autocomplete="username" maxlength="190"><span class="error"></span></div>
   <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password" maxlength="200"><span class="error"></span></div>
   <button class="btn btn-primary w-full" type="submit">Sign in</button>

@@ -243,6 +243,13 @@ export function countUp(el, value) {
   requestAnimationFrame(step);
 }
 
-export function safeNext(next, fallback) {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : fallback;
+export function safeNext(next, fallback, prefix) {
+  if (!next?.startsWith("/")) return fallback;
+  try {
+    const url = new URL(next, location.origin);
+    if (url.origin === location.origin && url.pathname.startsWith(prefix)) {
+      return url.pathname + url.search + url.hash;
+    }
+  } catch { /* invalid destination */ }
+  return fallback;
 }

@@ -39,7 +39,7 @@
 <h1>Create your student account</h1>
 <p class="muted">Use your real register number and campus email. You can sign in with either.</p>
 <div id="form-msg" hidden></div>
-<form id="register-form" novalidate>
+<form method="post" action="/api/auth/register" id="register-form" novalidate>
  <div class="grid-2">
   <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" required minlength="2" maxlength="120" autocomplete="name"><span class="error"></span></div>
   <div class="field"><label for="registerNumber">Register number</label><input id="registerNumber" name="registerNumber" required pattern="[A-Za-z0-9/\-]{4,30}" maxlength="30" autocomplete="off"><span class="error"></span></div>
