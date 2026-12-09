@@ -1,5 +1,5 @@
 // Portal shell: auth guard, sidebar, top bar, notification bell, sign-out.
-import { api, h, icon, $, bindThemeToggles, toast, timeAgo } from "./lib.js";
+import { api, h, icon, $, bindThemeToggles, toast, timeAgo, isBackendOffline, BACKEND_OFFLINE_MSG } from "./lib.js";
 
 const NAV = {
   STUDENT: {
@@ -41,8 +41,13 @@ export async function boot(role, pageKey, title, render) {
   let me;
   try {
     [me, CONFIG] = await Promise.all([api("/api/auth/me"), api("/api/public/config")]);
-  } catch {
-    document.body.replaceChildren(h("div", { class: "auth-wrap" }, h("div", { class: "glass card" }, "Could not reach the server. Please refresh.")));
+  } catch (e) {
+    const offline = isBackendOffline(e);
+    document.body.replaceChildren(h("div", { class: "auth-wrap" }, h("div", { class: "glass card auth-card", role: "alert" },
+      h("h1", {}, offline ? "Server not connected yet" : "Could not reach the server"),
+      h("p", { class: "muted" }, offline ? BACKEND_OFFLINE_MSG : "Please check your connection and refresh the page."),
+      h("div", { class: "btn-row mt" }, h("a", { class: "btn btn-primary", href: "/" }, "Back to home"),
+        h("button", { class: "btn btn-ghost", onclick: () => location.reload() }, "Retry")))));
     return;
   }
   if (!me.authenticated || me.role !== role) {

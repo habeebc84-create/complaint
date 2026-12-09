@@ -225,6 +225,7 @@ html[data-theme="light"] .b-demo { color: #5b21b6; }
 .alert-info { color: var(--text); background: rgba(79,124,255,.12); border-color: rgba(79,124,255,.35); }
 html[data-theme="light"] .alert-error { color: #9f1239; }
 html[data-theme="light"] .alert-ok { color: #166534; }
+.offline-banner { background: rgba(245,158,11,.22) !important; font-weight: 600; }
 .demo-banner { text-align: center; font-size: .82rem; padding: 6px 12px; background: rgba(139,92,246,.22); color: var(--text); }
 
 /* ---------- app shell ---------- */

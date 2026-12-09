@@ -105,7 +105,21 @@ export async function api(path, { method = "GET", body, form, raw } = {}) {
   let payload;
   if (form) payload = form;
   else if (body !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
-  const res = await fetch(path, { method, headers, body: payload, credentials: "same-origin" });
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: payload, credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, { error: "NETWORK", message: "Network error. Check your connection and try again." });
+  }
+  // A static host (e.g. Vercel before the Java server is connected) answers /api with an HTML
+  // page or a bare 404/405. Treat anything that is not our JSON API as "backend not connected".
+  const ctype = res.headers.get("content-type") || "";
+  const isApi = ctype.includes("application/json") || ctype.includes("application/pdf") || ctype.includes("text/csv")
+    || ctype.includes("octet-stream") || ctype.startsWith("image/") || res.status === 204;
+  if (!isApi && (path.startsWith("/api/") || !res.ok)) {
+    showBackendOffline();
+    throw new ApiError(503, { error: "BACKEND_OFFLINE", message: BACKEND_OFFLINE_MSG });
+  }
   if (raw) { if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null)); return res; }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
@@ -117,6 +131,14 @@ export async function api(path, { method = "GET", body, form, raw } = {}) {
   }
   return data;
 }
+export const BACKEND_OFFLINE_MSG = "Backend not connected yet — sign-in, registration and complaint tracking will work once the server is deployed.";
+export function showBackendOffline() {
+  if (document.querySelector("[data-backend-offline]")) return;
+  const b = h("div", { class: "demo-banner offline-banner", role: "alert", "data-backend-offline": true }, BACKEND_OFFLINE_MSG);
+  document.body.prepend(b);
+}
+export function isBackendOffline(err) { return err instanceof ApiError && err.body && err.body.error === "BACKEND_OFFLINE"; }
+
 export function qs(params) {
   const u = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== "" && v !== null && v !== undefined) u.set(k, v);

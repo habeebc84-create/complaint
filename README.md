@@ -92,6 +92,20 @@ Aiven's free MySQL: a 1 Dec 2026 comparison reports Aiven stopped creating free 
 | `PORT` | set by host | default 8080 |
 | `SPRING_PROFILES_ACTIVE=demo` + `DEMO_PASSWORD` | no | optional labelled demo data (in progress) |
 
+## Frontend on Vercel + backend on Render
+
+Vercel only serves the static frontend (`vercel.json` → `src/main/resources/static`, no build). It cannot run the Java/Spring Boot server, so until the backend is deployed every page shows an honest amber banner: *"Backend not connected yet — sign-in, registration and complaint tracking will work once the server is deployed."* The public pages (home, about, how it works, contact) work fully without the backend.
+
+When the Render service is live, connect it **through Vercel rewrites** so the browser keeps talking to one origin (the session cookie and CSRF cookie stay same-origin, and the CSP `connect-src 'self'` keeps working). Add this to `vercel.json`, replacing the host with your Render URL:
+
+```json
+"rewrites": [
+  { "source": "/api/:path*", "destination": "https://<your-service>.onrender.com/api/:path*" }
+]
+```
+
+and on Render set `COOKIE_SECURE=true` (default). Alternatively open the Render URL directly — the Spring app serves the same frontend itself.
+
 ## Security notes
 BCrypt(12) hashing, server-side sessions with fixation protection, CSRF tokens, strict CSP (`default-src 'self'`, no inline scripts/styles), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, generic login errors, per-identifier + per-IP throttling (in-memory, per instance), role checks on every endpoint plus ownership checks in the service layer, parameterised SQL only, sort/filter allow-lists, file signature checks, attachments served with `nosniff` and sandbox CSP, CSV formula neutralisation, no stack traces in errors, only `/actuator/health` exposed. No credentials are committed — everything comes from environment variables.
 
