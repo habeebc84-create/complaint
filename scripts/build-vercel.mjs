@@ -1,6 +1,7 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 
-const value = process.env.COMPLAINT_BACKEND_URL;
+// Default: the live Render backend (public URL, not a secret). Override with COMPLAINT_BACKEND_URL.
+const value = process.env.COMPLAINT_BACKEND_URL || "https://campus-complaints-0eam.onrender.com";
 let backend;
 if (value) {
   backend = URL.parse(value);
