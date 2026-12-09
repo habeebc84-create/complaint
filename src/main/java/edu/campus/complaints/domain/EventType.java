@@ -1,0 +1,6 @@
+package edu.campus.complaints.domain;
+
+public enum EventType {
+    SUBMITTED, REVIEWED, PRIORITY_CHANGED, ASSIGNED, STATUS_CHANGED, NOTE_ADDED,
+    EVIDENCE_ADDED, RESOLVED, REOPENED, FEEDBACK
+}

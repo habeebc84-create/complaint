@@ -1,0 +1,21 @@
+# build output
+target/
+*.class
+# local secrets / env files (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# uploads or local data
+uploads/
+data/
+*.log
+node_modules/

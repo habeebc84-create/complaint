@@ -1,0 +1,17 @@
+# Integration tests run against a real MySQL-compatible database (never the production one).
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/campus_complaints_test}
+    username: ${TEST_DB_USERNAME:${DB_USERNAME:campus}}
+    password: ${TEST_DB_PASSWORD:${DB_PASSWORD:}}
+  flyway:
+    clean-disabled: false
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+app:
+  bootstrap-admin:
+    email: admin@test.local
+    password: AdminTest12345

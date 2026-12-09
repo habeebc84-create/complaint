@@ -1,0 +1,114 @@
+package edu.campus.complaints.service;
+
+import edu.campus.complaints.domain.*;
+import edu.campus.complaints.repo.*;
+import edu.campus.complaints.web.error.ApiException;
+import java.util.Locale;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class AccountService {
+    private final UserRepository users;
+    private final StudentRepository students;
+    private final AdminRepository admins;
+    private final DepartmentRepository departments;
+    private final PasswordEncoder encoder;
+
+    public AccountService(UserRepository users, StudentRepository students, AdminRepository admins,
+                          DepartmentRepository departments, PasswordEncoder encoder) {
+        this.users = users;
+        this.students = students;
+        this.admins = admins;
+        this.departments = departments;
+        this.encoder = encoder;
+    }
+
+    public record StudentSignup(String fullName, String registerNumber, String department, String email,
+                                String phone, String password, String confirmPassword) {}
+
+    /** Public self-registration. The role is always STUDENT, never taken from the request. */
+    @Transactional
+    public User registerStudent(StudentSignup s) {
+        if (!s.password().equals(s.confirmPassword())) throw ApiException.badRequest("Passwords do not match");
+        PasswordPolicy.check(s.password());
+        String email = s.email().trim().toLowerCase(Locale.ROOT);
+        String reg = s.registerNumber().trim().toUpperCase(Locale.ROOT);
+        // Same message for both duplicates so the form does not reveal which accounts exist.
+        if (users.existsByEmailIgnoreCase(email) || students.existsByRegisterNumberIgnoreCase(reg))
+            throw ApiException.conflict("An account with these details already exists. Try signing in.");
+        User u = new User();
+        u.email = email;
+        u.fullName = s.fullName().trim();
+        u.phone = s.phone().trim();
+        u.role = Role.STUDENT;
+        u.passwordHash = encoder.encode(s.password());
+        users.save(u);
+        Student st = new Student();
+        st.userId = u.id;
+        st.registerNumber = reg;
+        st.academicDepartment = s.department().trim();
+        students.save(st);
+        return u;
+    }
+
+    @Transactional
+    public User createAdmin(String fullName, String email, String password, boolean mustChange) {
+        PasswordPolicy.check(password);
+        String e = email.trim().toLowerCase(Locale.ROOT);
+        if (users.existsByEmailIgnoreCase(e)) throw ApiException.conflict("Email already in use");
+        User u = new User();
+        u.email = e;
+        u.fullName = fullName.trim();
+        u.role = Role.ADMIN;
+        u.mustChangePassword = mustChange;
+        u.passwordHash = encoder.encode(password);
+        users.save(u);
+        Admin a = new Admin();
+        a.userId = u.id;
+        a.title = "Administrator";
+        admins.save(a);
+        return u;
+    }
+
+    /** Department staff accounts are created by an admin with a temporary password. */
+    @Transactional
+    public User createDepartmentStaff(Long departmentId, String fullName, String email, String phone, String tempPassword) {
+        departments.findById(departmentId).orElseThrow(() -> ApiException.notFound("Department"));
+        PasswordPolicy.check(tempPassword);
+        String e = email.trim().toLowerCase(Locale.ROOT);
+        if (users.existsByEmailIgnoreCase(e)) throw ApiException.conflict("Email already in use");
+        User u = new User();
+        u.email = e;
+        u.fullName = fullName.trim();
+        u.phone = phone == null || phone.isBlank() ? null : phone.trim();
+        u.role = Role.DEPARTMENT;
+        u.departmentId = departmentId;
+        u.mustChangePassword = true;
+        u.passwordHash = encoder.encode(tempPassword);
+        return users.save(u);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String current, String next) {
+        User u = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
+        if (!encoder.matches(current, u.passwordHash)) throw ApiException.badRequest("Current password is incorrect");
+        if (current.equals(next)) throw ApiException.badRequest("Choose a password different from the current one");
+        PasswordPolicy.check(next);
+        u.passwordHash = encoder.encode(next);
+        u.mustChangePassword = false;
+        users.save(u);
+    }
+
+    @Transactional
+    public void updateProfile(Long userId, String fullName, String phone, String academicDepartment) {
+        User u = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
+        u.fullName = fullName.trim();
+        u.phone = phone == null || phone.isBlank() ? null : phone.trim();
+        users.save(u);
+        if (u.role == Role.STUDENT && academicDepartment != null && !academicDepartment.isBlank()) {
+            students.findById(userId).ifPresent(s -> { s.academicDepartment = academicDepartment.trim(); students.save(s); });
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Relative URLs: replace with absolute URLs (https://your-domain/...) once the public domain is known. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc></url>
+  <url><loc>/about.html</loc></url>
+  <url><loc>/how-it-works.html</loc></url>
+  <url><loc>/contact.html</loc></url>
+  <url><loc>/register.html</loc></url>
+  <url><loc>/student-login.html</loc></url>
+</urlset>
