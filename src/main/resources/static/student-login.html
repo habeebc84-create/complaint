@@ -38,7 +38,7 @@
 <p class="eyebrow"><i data-icon="school"></i> Student portal</p>
 <h1>Student login</h1>
 <p class="muted">Sign in to submit and track your complaints.</p>
-<div id="form-msg" hidden></div>
+<div id="form-msg" aria-live="polite" hidden></div>
 <form method="post" action="/api/auth/login" id="login-form" novalidate data-portal="STUDENT">
   <div class="field"><label for="identifier">Email or register number</label><input id="identifier" name="identifier" required autocomplete="username" maxlength="190"><span class="error"></span></div>
   <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password" maxlength="200"><span class="error"></span></div>

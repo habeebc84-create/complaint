@@ -134,6 +134,17 @@ class IntegrationTests {
                 .content("{\"identifier\":\"x@test.local\",\"password\":\"x\",\"portal\":\"STUDENT\"}")).andExpect(status().isForbidden());
     }
 
+    @Test void studentCanRegisterWithAFormattedPhoneNumber() throws Exception {
+        mvc.perform(post("/api/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+                {"fullName":"Student Example","registerNumber":"2026/CSE-01","department":"Engineering",
+                 "email":"student-format@test.local","phone":"+91 (12345) 67890",
+                 "password":"StudentPass1","confirmPassword":"StudentPass1"}
+                """)).andExpect(status().isCreated());
+        var session = login("2026/CSE-01", "StudentPass1", "STUDENT");
+        mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(jsonPath("$.phone").value("+911234567890"));
+    }
+
     @Test void duplicateRegistrationRejectedAndRoleCannotBeChosen() throws Exception {
         register("REG2001", "dup@test.local");
         mvc.perform(post("/api/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""

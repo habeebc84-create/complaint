@@ -41,7 +41,7 @@ public class AccountService {
         User u = new User();
         u.email = email;
         u.fullName = s.fullName().trim();
-        u.phone = s.phone().trim();
+        u.phone = studentPhone(s.phone());
         u.role = Role.STUDENT;
         u.passwordHash = encoder.encode(s.password());
         users.save(u);
@@ -51,6 +51,15 @@ public class AccountService {
         st.academicDepartment = s.department().trim();
         students.save(st);
         return u;
+    }
+
+    private static String studentPhone(String value) {
+        String raw = value.trim();
+        String number = raw.replaceAll("[ ()-]", "");
+        if (!number.matches("\\+?[0-9]{10,15}")) {
+            throw ApiException.badRequest("Enter a phone number with 10–15 digits");
+        }
+        return number;
     }
 
     @Transactional
