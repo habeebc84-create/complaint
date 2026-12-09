@@ -55,13 +55,13 @@ async function complaints(content) {
   if (page === "history" || page === "feedback") query.status = "RESOLVED";
   if (page === "update") query.status = query.status === "IN_PROGRESS" ? query.status : "PENDING";
   const result = await api(endpoint + "/complaints" + qs(query));
-  content.append(panel("Filter complaints", form("Apply filters", filters({
+  content.append(...[panel("Filter complaints", form("Apply filters", filters({
     status: !["history", "feedback", "update"].includes(page), department: admin && page !== "assign",
   }), (data) => { location.href = pageUrl(page, { ...data, status: page === "update" ? query.status : data.status }); })),
   page === "update" && h("div", { class: "btn-row mt" },
     link("Pending", pageUrl(page, { ...query, status: "PENDING" })),
     link("In progress", pageUrl(page, { ...query, status: "IN_PROGRESS" }))),
-  panel("Complaints", complaintTable(result.items, "No complaints match these filters."), pager(result, query)));
+  panel("Complaints", complaintTable(result.items, "No complaints match these filters."), pager(result, query))].filter(Boolean));
 }
 
 function summary(data) {

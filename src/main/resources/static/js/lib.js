@@ -12,6 +12,8 @@ export function applyTheme(t) {
     b.replaceChildren(icon(t === "dark" ? "sun" : "moon"));
     b.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
   });
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#19231f" : "#f5f4ee");
   document.dispatchEvent(new CustomEvent("themechange"));
 }
 export function currentTheme() { return document.documentElement.dataset.theme || "light"; }
@@ -89,9 +91,22 @@ async function ensureCsrf() {
     .finally(() => { csrfReady = null; });
   await csrfReady;
 }
+/** Plain-language fallback so users never see a raw "Request failed (404)". */
+export const BACKEND_OFFLINE_FORM_MSG = "The server isn't connected yet — sign-up and login will work as soon as it's live.";
+export function friendlyStatus(status) {
+  if (status === 0) return "Network error. Check your connection and try again.";
+  if (status === 400 || status === 422) return "Please check the details you entered and try again.";
+  if (status === 401) return "Your sign-in details are incorrect, or your session has expired. Please sign in again.";
+  if (status === 403) return "You don't have permission to do that.";
+  if (status === 409) return "This already exists. Please check the details and try again.";
+  if (status === 413) return "That file is too large. Each file can be up to 5 MB.";
+  if (status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (status === 404 || status === 405 || status >= 500) return BACKEND_OFFLINE_FORM_MSG;
+  return "Something went wrong. Please try again.";
+}
 export class ApiError extends Error {
   constructor(status, body) {
-    super((body && body.message) || `Request failed (${status})`);
+    super((body && body.message) || friendlyStatus(status));
     this.status = status;
     this.body = body || {};
   }
@@ -192,7 +207,8 @@ export function toast(message, kind = "ok") {
   setTimeout(() => t.remove(), 4500);
 }
 export function showError(container, err) {
-  const msg = err instanceof ApiError ? err.message : "Network error. Check your connection and try again.";
+  let msg = err instanceof ApiError ? err.message : "Network error. Check your connection and try again.";
+  if (isBackendOffline(err)) msg = BACKEND_OFFLINE_FORM_MSG;
   if (container) { container.replaceChildren(h("div", { class: "alert alert-error", role: "alert" }, msg)); container.hidden = false; }
   return msg;
 }

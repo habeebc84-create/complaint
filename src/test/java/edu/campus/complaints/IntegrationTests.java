@@ -216,6 +216,27 @@ class IntegrationTests {
                 .andExpect(jsonPath("$.items[0].anonymous").value(false));
     }
 
+    /** TiDB parses but does not enforce CHECK constraints, so the API itself must reject out-of-range values. */
+    @Test void invalidEnumAndRangeValuesRejectedWithoutDatabaseChecks() throws Exception {
+        MockHttpSession a = student("REG6020");
+        mvc.perform(multipart("/api/student/complaints")
+                        .param("title", "Broken fan in classroom").param("category", "NOT_A_CATEGORY")
+                        .param("description", "The ceiling fan is broken and makes noise all day long.")
+                        .param("location", "Room 101").session(a).with(csrf()))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM complaints", Long.class)).isZero();
+        String code = submit(a, "Projector broken again", false);
+        MockHttpSession ad = admin();
+        mvc.perform(post("/api/admin/complaints/" + code + "/priority").session(ad).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"priority\":\"URGENT\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/admin/complaints/" + code + "/status").session(ad).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CLOSED\",\"note\":\"x\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/student/complaints/" + code + "/feedback").session(a).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":6,\"comment\":\"too high\"}")).andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT priority FROM complaints WHERE complaint_code = ?", String.class, code)).isEqualTo("MEDIUM");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM feedback", Long.class)).isZero();
+    }
+
     @Test void attachmentsAreValidated() throws Exception {
         MockHttpSession a = student("REG6001");
         mvc.perform(multipart("/api/student/complaints").file(new MockMultipartFile("files", "evil.png", "image/png", "<script>alert(1)</script>".getBytes()))

@@ -390,3 +390,76 @@ dialog::backdrop { background: rgba(3,6,20,.6); backdrop-filter: blur(4px); }
 .inline-form { display: grid; gap: .75rem; }
 .perf-bar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
 .perf-bar > span { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- UI consistency pass (9 Dec 2026) ---------- */
+/* Eyebrows ("Student portal", "Admin portal"): icon inline with the label instead of stacked above it */
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--link); font-size: .8rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow .icon { width: 16px; height: 16px; }
+/* Headings with a leading icon (Contact "Support", panels) */
+h1 > .icon, h2 > .icon, h3 > .icon { display: inline-block; vertical-align: -0.1em; width: .85em; height: .85em; margin-right: .35em; color: var(--link); }
+/* Lead paragraph + tighter page rhythm (removes the big empty gaps under page titles) */
+.lead { font-size: 1.08rem; max-width: 62ch; }
+.page-hero { padding: clamp(32px, 5vw, 56px) 0 8px; }
+.page-hero + .section { padding-top: clamp(20px, 3vw, 32px); }
+.section { padding: clamp(36px, 6vw, 70px) 0; }
+/* How it works: one number per step (the list marker duplicated the badge) */
+ol.steps { list-style: none; margin: 0; padding: 0; }
+.step .num { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: .85rem; }
+.step h3 { margin-bottom: .3em; }
+.step p { margin: 0; }
+/* Prose readability */
+.prose h2 { margin-top: 1.4em; font-size: clamp(1.25rem, 2.2vw, 1.6rem); }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin-bottom: .45em; }
+.prose strong { color: var(--text); }
+/* Footer: aligned grid, comfortable tap targets on phones */
+.site-footer .cols { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 28px; }
+.site-footer h3 { color: var(--text); margin-bottom: 8px; }
+.site-footer a { display: inline-block; padding: 3px 0; }
+.site-footer .brand { padding: 0; }
+@media (max-width: 760px) { .site-footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .site-footer .cols > div:first-child { grid-column: 1 / -1; } }
+/* Mobile menu: full-width rows, shadow, toggle state */
+@media (max-width: 900px) {
+  .site-header .nav { position: relative; }
+  .nav-links.open { box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
+  .nav-links a:not(.btn) { padding: 12px 14px; }
+  .nav-links [data-theme-toggle] { align-self: flex-start; }
+}
+/* Alerts + banners readable in BOTH themes (old values were light-on-light in the light theme) */
+.alert-error { color: #8f1d2c; background: #fbe9ec; border-color: #e7b3bc; }
+.alert-ok { color: #1d5a3a; background: #e6f3ea; border-color: #a9d3b6; }
+.alert-info { color: var(--text); background: var(--surface-strong); border-color: var(--border-strong); }
+html[data-theme="dark"] .alert-error { color: #ffd0d7; background: rgba(255, 154, 170, .12); border-color: rgba(255, 154, 170, .4); }
+html[data-theme="dark"] .alert-ok { color: #cdeed8; background: rgba(168, 219, 184, .12); border-color: rgba(168, 219, 184, .4); }
+.offline-banner { color: #4a2f05; background: #f6e3bf !important; font-weight: 600; }
+html[data-theme="dark"] .offline-banner { color: #fbe7c3; background: #4a3714 !important; }
+.demo-banner { background: var(--surface-strong); color: var(--text); }
+/* Badges: on-palette colours for the green theme, AA contrast in both themes */
+.b-pending { color: #7a4a0c; background: #fbefd9; border-color: #ecd0a0; }
+.b-in_progress { color: #1e4f8a; background: #e3edf9; border-color: #b6cde9; }
+.b-resolved { color: #1d5a3a; background: #e3f2e8; border-color: #a9d3b6; }
+.b-low { color: #46524c; background: #eceeea; }
+.b-medium { color: #145a63; background: #dff1f2; }
+.b-high { color: #8a3a0c; background: #fbe6d7; }
+.b-critical { color: #8f1d2c; background: #fbe3e7; border-color: #e7b3bc; }
+.b-demo { color: #4b2a7a; background: #ece4f7; }
+html[data-theme="dark"] .b-pending { color: #f3cf8f; background: rgba(233, 186, 114, .14); border-color: rgba(233, 186, 114, .35); }
+html[data-theme="dark"] .b-in_progress { color: #b9d3f5; background: rgba(140, 180, 235, .14); border-color: rgba(140, 180, 235, .35); }
+html[data-theme="dark"] .b-resolved { color: #bfe6cc; background: rgba(168, 219, 184, .14); border-color: rgba(168, 219, 184, .35); }
+html[data-theme="dark"] .b-low { color: #d3ddd6; background: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .b-medium { color: #a9e2e6; background: rgba(120, 200, 205, .14); }
+html[data-theme="dark"] .b-high { color: #f6c39d; background: rgba(240, 160, 110, .14); }
+html[data-theme="dark"] .b-critical { color: #ffc2cc; background: rgba(255, 154, 170, .14); border-color: rgba(255, 154, 170, .4); }
+html[data-theme="dark"] .b-demo { color: #dccbf5; background: rgba(180, 150, 230, .16); }
+.b-overdue { color: #fff; background: #a3243a; }
+html[data-theme="dark"] .bell .dot:not([hidden]) { background: #c2334b; }
+.btn-danger { color: #a3243a; border-color: #e7b3bc; }
+html[data-theme="dark"] .btn-danger { color: #ffb3c0; border-color: rgba(255, 154, 170, .5); }
+html[data-theme="light"] .btn-danger { color: #a3243a; }
+.field .error:empty { display: none; }
+/* Tables: scroll sideways on phones instead of squeezing the title into one word per line */
+.table-wrap { -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 640px; }
+.table-wrap td:first-child { min-width: 200px; }
+.table-wrap td:first-child a { font-weight: 600; }
+.site-footer a.brand { display: flex; }
