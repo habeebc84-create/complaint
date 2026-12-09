@@ -171,6 +171,17 @@ class IntegrationTests {
         mvc.perform(get("/api/public/track/not-a-code")).andExpect(status().isBadRequest());
     }
 
+    @Test void complaintDefaultsToNonAnonymousWhenCheckboxIsOmitted() throws Exception {
+        MockHttpSession a = student("REG6010");
+        mvc.perform(multipart("/api/student/complaints")
+                        .param("title", "Broken fan in classroom").param("category", "CLASSROOM")
+                        .param("description", "The ceiling fan is broken and makes noise all day long.")
+                        .param("location", "Room 101").session(a).with(csrf()))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/student/complaints").session(a))
+                .andExpect(jsonPath("$.items[0].anonymous").value(false));
+    }
+
     @Test void attachmentsAreValidated() throws Exception {
         MockHttpSession a = student("REG6001");
         mvc.perform(multipart("/api/student/complaints").file(new MockMultipartFile("files", "evil.png", "image/png", "<script>alert(1)</script>".getBytes()))

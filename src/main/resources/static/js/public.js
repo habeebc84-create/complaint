@@ -1,6 +1,8 @@
 // Public site: nav, theme, reveal, config-driven text, public tracker, login and registration forms.
-import { api, h, icon, $, hydrateIcons, bindThemeToggles, initReveal, statusBadge, priorityBadge, overdueBadge, fmtDateTime,
+import { api, h, $, hydrateIcons, bindThemeToggles, initReveal,
   showError, fieldErrors, busy, safeNext, ApiError } from "./lib.js";
+
+import { renderTrack } from "./tracker.js";
 
 hydrateIcons();
 bindThemeToggles();
@@ -13,9 +15,7 @@ if (toggle) toggle.addEventListener("click", () => {
   toggle.setAttribute("aria-expanded", String(open));
 });
 
-let config = null;
 api("/api/public/config").then((c) => {
-  config = c;
   document.querySelectorAll("[data-campus-name]").forEach((e) => (e.textContent = c.campusName));
   const banner = $("[data-demo-banner]");
   if (banner && c.demoMode) banner.hidden = false;
@@ -24,7 +24,10 @@ api("/api/public/config").then((c) => {
     if (c.supportEmail) { mail.href = `mailto:${c.supportEmail}`; mail.querySelector("span").textContent = c.supportEmail; mail.hidden = false; }
     else $("#contact-none").hidden = false;
   }
-}).catch(() => {});
+}).catch(() => {
+  const fallback = $("#contact-none");
+  if (fallback) fallback.hidden = false;
+});
 
 // ---------- public tracker ----------
 const trackBtn = $("#track-btn");
@@ -52,18 +55,6 @@ if (trackBtn) {
     } finally { busy(trackBtn, false); }
   }
 }
-export function renderTrack(t) {
-  return h("div", { class: "mt" },
-    h("div", { class: "row-between" },
-      h("div", {}, h("div", { class: "mono" }, t.code), h("div", { class: "muted small" }, t.categoryLabel, t.department ? ` · ${t.department}` : "")),
-      h("div", { class: "btn-row" }, statusBadge(t.status), priorityBadge(t.priority), t.overdue ? overdueBadge() : null)),
-    h("ol", { class: "timeline mt" }, t.timeline.map((s, i, arr) => {
-      const current = s.done && (i === arr.length - 1 || !arr[i + 1].done);
-      return h("li", { class: `${s.done ? "done" : ""}${current ? " current" : ""}` },
-        h("span", { class: "node" }), h("div", { class: "t-title" }, s.label), h("div", { class: "t-time" }, s.at ? fmtDateTime(s.at) : "Not yet"));
-    })));
-}
-
 // ---------- login ----------
 const loginForm = $("#login-form");
 if (loginForm) {
@@ -124,4 +115,3 @@ if (regForm) {
     } finally { busy(btn, false); }
   });
 }
-void icon;

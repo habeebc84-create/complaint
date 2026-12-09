@@ -85,7 +85,8 @@ function csrfToken() {
 let csrfReady = null;
 async function ensureCsrf() {
   if (csrfToken()) return;
-  csrfReady ??= fetch("/api/auth/csrf", { credentials: "same-origin" });
+  csrfReady ??= api("/api/auth/csrf")
+    .finally(() => { csrfReady = null; });
   await csrfReady;
 }
 export class ApiError extends Error {
@@ -107,7 +108,7 @@ export async function api(path, { method = "GET", body, form, raw } = {}) {
   else if (body !== undefined) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
   let res;
   try {
-    res = await fetch(path, { method, headers, body: payload, credentials: "same-origin" });
+    res = await fetch(path, { method, headers, body: payload, credentials: "same-origin", cache: "no-store" });
   } catch {
     throw new ApiError(0, { error: "NETWORK", message: "Network error. Check your connection and try again." });
   }
@@ -129,9 +130,10 @@ export async function api(path, { method = "GET", body, form, raw } = {}) {
     }
     throw new ApiError(res.status, data);
   }
+  if (res.status !== 204 && data === null) throw new ApiError(res.status, { message: "The server returned an unexpected response." });
   return data;
 }
-export const BACKEND_OFFLINE_MSG = "Backend not connected yet — sign-in, registration and complaint tracking will work once the server is deployed.";
+export const BACKEND_OFFLINE_MSG = "The complaint server is unavailable. Sign-in, registration, and tracking require a connection to the server.";
 export function showBackendOffline() {
   if (document.querySelector("[data-backend-offline]")) return;
   const b = h("div", { class: "demo-banner offline-banner", role: "alert", "data-backend-offline": true }, BACKEND_OFFLINE_MSG);

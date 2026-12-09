@@ -35,7 +35,7 @@ public class StudentController {
             @NotBlank @Size(min = 20, max = 5000) String description,
             @NotBlank @Size(min = 2, max = 150) String location,
             Long departmentId,
-            boolean anonymous) {}
+            Boolean anonymous) {}
 
     public record FeedbackForm(@Min(1) @Max(5) int rating, @Size(max = 1000) String comment) {}
 
@@ -44,7 +44,7 @@ public class StudentController {
     public Map<String, Object> submit(@Valid @ModelAttribute SubmitForm form,
                                       @RequestParam(value = "files", required = false) List<MultipartFile> files) {
         var c = service.submit(CurrentUser.get(), new ComplaintService.SubmitRequest(form.title(), form.category(),
-                form.description(), form.location(), form.departmentId(), form.anonymous()), files);
+                form.description(), form.location(), form.departmentId(), Boolean.TRUE.equals(form.anonymous())), files);
         return Map.of("code", c.code, "message", "Complaint " + c.code + " submitted");
     }
 

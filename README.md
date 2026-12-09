@@ -17,7 +17,7 @@ Three roles: **Student**, **Admin**, **Department**.
 | In-app notifications | ✅ Done + tested (API) |
 | Analytics (live from DB) + PDF / CSV reports | ✅ Done + tested |
 | Public website (home, about, how it works, contact, login × 3, register, public tracker) | ✅ Built (HTML/CSS/JS) — browser-checked only via HTTP, not on a real phone |
-| Student / Admin / Department portal pages (dashboards, tables, charts) | 🚧 **In progress** — the page shells and shared JS (`js/lib.js`, `js/shell.js`) exist; the per-portal scripts `js/portal-*.js` are being finished in follow-up commits. Until then every feature is usable through the REST API. |
+| Student / Admin / Department portals | Dashboards, complaint workflows, notifications, settings, reports, and administration use the live Spring Boot API. |
 | Demo data profile (`demo`) | 🚧 In progress |
 | Deployment (Render) | ⏳ Not deployed — files are ready (`Dockerfile`, `render.yaml`); needs your own accounts |
 
@@ -66,7 +66,7 @@ mvn test
 - `UnitTests` — complaint-ID format, status rules, file signature validation, CSV injection guard, password policy, login throttle.
 - `IntegrationTests` (real MySQL, MockMvc) — generic login errors, portal mismatch, CSRF required, duplicate registration, role cannot be self-assigned, brute-force throttle, RBAC (student ↔ admin/department APIs, student A vs B, unassigned department, anonymous masking), public tracker privacy, attachment rejection, full lifecycle (IDs, assign, priority, status rules, notes, notifications, feedback once, analytics counts, CSV/PDF, attachment access), security headers.
 
-Last run: **15 tests, 0 failures** on MySQL 8.4.11 (Java 21.0.13).
+Last run: **16 tests, 0 failures** on MySQL 8.4.13 (Java 21.0.13). Chromium also verified all 26 portal pages and the complaint lifecycle across the three roles.
 
 ## Deploy (free options, checked 9 Dec 2026 — re-check before signing up)
 **App host — Render (Docker web service, Free instance):** no card needed for the free tier per Render's own article; 512 MB RAM / 0.1 CPU, sleeps after 15 min idle (≈1 min cold start), 750 free instance-hours per month.
@@ -78,6 +78,12 @@ Last run: **15 tests, 0 failures** on MySQL 8.4.11 (Java 21.0.13).
 - `DB_URL=jdbc:mysql://<host>:4000/campus_complaints?sslMode=VERIFY_IDENTITY` (create the `campus_complaints` database first in the TiDB SQL editor).
 
 Aiven's free MySQL: a 1 Dec 2026 comparison reports Aiven stopped creating free MySQL services on 6 Nov 2026, while Aiven's docs pages still describe a free MySQL plan — check the Aiven console before relying on it. If available: `DB_URL=jdbc:mysql://<host>:<port>/defaultdb?sslMode=REQUIRED`.
+
+### Optional Vercel frontend
+
+You can use the Render URL for the entire app. Spring Boot serves both the frontend and API from that URL.
+
+To use Vercel for the frontend, deploy the backend to Render first. In the Vercel project, set `COMPLAINT_BACKEND_URL` to the Render HTTPS origin, for example `https://campus-complaints.onrender.com`. Use the repository's build settings and redeploy after changing the variable. The build writes Vercel routes that forward `/api/*` to Spring Boot on the same browser origin as the frontend. Keep `COOKIE_SECURE=true` in Render.
 
 ### Environment variables
 | Name | Required | Notes |
@@ -91,20 +97,6 @@ Aiven's free MySQL: a 1 Dec 2026 comparison reports Aiven stopped creating free 
 | `APP_TIME_ZONE` | no | default `Asia/Kolkata` |
 | `PORT` | set by host | default 8080 |
 | `SPRING_PROFILES_ACTIVE=demo` + `DEMO_PASSWORD` | no | optional labelled demo data (in progress) |
-
-## Frontend on Vercel + backend on Render
-
-Vercel only serves the static frontend (`vercel.json` → `src/main/resources/static`, no build). It cannot run the Java/Spring Boot server, so until the backend is deployed every page shows an honest amber banner: *"Backend not connected yet — sign-in, registration and complaint tracking will work once the server is deployed."* The public pages (home, about, how it works, contact) work fully without the backend.
-
-When the Render service is live, connect it **through Vercel rewrites** so the browser keeps talking to one origin (the session cookie and CSRF cookie stay same-origin, and the CSP `connect-src 'self'` keeps working). Add this to `vercel.json`, replacing the host with your Render URL:
-
-```json
-"rewrites": [
-  { "source": "/api/:path*", "destination": "https://<your-service>.onrender.com/api/:path*" }
-]
-```
-
-and on Render set `COOKIE_SECURE=true` (default). Alternatively open the Render URL directly — the Spring app serves the same frontend itself.
 
 ## Security notes
 BCrypt(12) hashing, server-side sessions with fixation protection, CSRF tokens, strict CSP (`default-src 'self'`, no inline scripts/styles), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, generic login errors, per-identifier + per-IP throttling (in-memory, per instance), role checks on every endpoint plus ownership checks in the service layer, parameterised SQL only, sort/filter allow-lists, file signature checks, attachments served with `nosniff` and sandbox CSP, CSV formula neutralisation, no stack traces in errors, only `/actuator/health` exposed. No credentials are committed — everything comes from environment variables.
