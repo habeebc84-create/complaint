@@ -243,6 +243,13 @@ export function countUp(el, value) {
   requestAnimationFrame(step);
 }
 
+export function passwordIssue(value) {
+  if (value.length < 10) return "Use at least 10 characters.";
+  if (new TextEncoder().encode(value).length > 72) return "Use a shorter password (72 UTF-8 bytes maximum).";
+  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) return "Include a letter and a number.";
+  return null;
+}
+
 export function safeNext(next, fallback, prefix) {
   if (!next?.startsWith("/")) return fallback;
   try {

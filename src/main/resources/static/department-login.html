@@ -37,8 +37,9 @@
 <div class="auth-wrap"><div class="auth-card glass card">
 <p class="eyebrow"><i data-icon="building-2"></i> Department portal</p>
 <h1>Department login</h1>
-<p class="muted">Department staff accounts are created by the administrator.</p>
-<div id="form-msg" hidden></div>
+<p class="muted">Use your staff email and the password issued by your campus administrator.</p>
+<div id="demo-login-note" class="alert alert-info" hidden></div>
+<div id="form-msg" aria-live="polite" hidden></div>
 <form method="post" action="/api/auth/login" id="login-form" novalidate data-portal="DEPARTMENT">
   <div class="field"><label for="identifier">Email</label><input id="identifier" name="identifier" required autocomplete="username" maxlength="190"><span class="error"></span></div>
   <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password" maxlength="200"><span class="error"></span></div>

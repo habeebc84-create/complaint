@@ -1,6 +1,6 @@
 // Public site: nav, theme, config-driven text, public tracker, login and registration forms.
 import { api, h, $, hydrateIcons, bindThemeToggles,
-  showError, fieldErrors, busy, safeNext, ApiError } from "./lib.js";
+  showError, fieldErrors, busy, safeNext, ApiError, passwordIssue } from "./lib.js";
 
 import { renderTrack } from "./tracker.js";
 
@@ -18,6 +18,13 @@ api("/api/public/config").then((c) => {
   document.querySelectorAll("[data-campus-name]").forEach((e) => (e.textContent = c.campusName));
   const banner = $("[data-demo-banner]");
   if (banner && c.demoMode) banner.hidden = false;
+  const demoNote = $("#demo-login-note");
+  if (demoNote && c.demoMode) {
+    const role = $("#login-form").dataset.portal.toLowerCase();
+    demoNote.replaceChildren("Demo email: ", h("strong", {}, `demo.${role}@campus.example`),
+      ". Use the demo password supplied for this preview.");
+    demoNote.hidden = false;
+  }
   const mail = $("#contact-mail");
   if (mail) {
     if (c.supportEmail) { mail.href = `mailto:${c.supportEmail}`; mail.querySelector("span").textContent = c.supportEmail; mail.hidden = false; }
@@ -82,7 +89,11 @@ if (loginForm) {
       const me = await api("/api/auth/login", { method: "POST", body: { identifier, password, portal } });
       continueToPortal(me);
     } catch (err) {
-      showError(msg, err);
+      const guidance = portal === "STUDENT"
+        ? "Check your email or register number and password. Create a student account if you haven’t registered."
+        : "Check the email and password issued for this portal. Ask your campus administrator if you need new credentials.";
+      showError(msg, err instanceof ApiError && err.body.error === "INVALID_CREDENTIALS"
+        ? new ApiError(401, { message: guidance }) : err);
       loginForm.password.value = "";
       loginForm.password.focus();
     } finally { busy(btn, false); }
@@ -99,7 +110,11 @@ if (regForm) {
     for (const k of Object.keys(data)) if (typeof data[k] === "string" && !k.toLowerCase().includes("password")) data[k] = data[k].trim();
     const local = {};
     if (data.password !== data.confirmPassword) local.confirmPassword = "Passwords do not match";
-    if (data.password.length < 10 || !/[A-Za-z]/.test(data.password) || !/\d/.test(data.password)) local.password = "At least 10 characters with letters and numbers";
+    const issue = passwordIssue(data.password);
+    if (issue) local.password = issue;
+    if (!/^\+?[0-9 ()-]+$/.test(data.phone) || !/^\+?\d{10,15}$/.test(data.phone.replace(/[ ()-]/g, ""))) {
+      local.phone = "Enter a phone number with 10–15 digits.";
+    }
     for (const el of regForm.elements) if (el.name && !el.checkValidity() && !local[el.name]) local[el.name] = el.validationMessage;
     if (Object.keys(local).length) {
       fieldErrors(regForm, { body: { fields: local } });

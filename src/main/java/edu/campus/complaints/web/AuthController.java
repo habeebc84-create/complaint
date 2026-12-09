@@ -52,7 +52,7 @@ public class AuthController {
             @NotBlank @Pattern(regexp = "^[A-Za-z0-9/-]{4,30}$", message = "Use 4–30 letters, digits, / or -") String registerNumber,
             @NotBlank @Size(max = 120) String department,
             @NotBlank @Email @Size(max = 190) String email,
-            @NotBlank @Pattern(regexp = "^\\+?[0-9 ]{10,15}$", message = "Enter a valid phone number") String phone,
+            @NotBlank @Size(max = 32) String phone,
             @NotBlank @Size(max = 200) String password,
             @NotBlank @Size(max = 200) String confirmPassword) {}
 
