@@ -99,8 +99,8 @@ public class AuthController {
         if (!throttle.tryAcquire("register:" + request.getRemoteAddr(), 10)) {
             throw ApiException.tooMany("Too many registrations from this network. Try again later.");
         }
-        accounts.registerStudent(new AccountService.StudentSignup(r.fullName(), r.registerNumber(), r.department(),
-                r.email(), r.phone(), r.password(), r.confirmPassword()));
+        accounts.registerStudent(new AccountService.StudentDetails(r.fullName(), r.registerNumber(), r.department(),
+                r.email(), r.phone()), r.password(), r.confirmPassword());
         return Map.of("message", "Account created. You can sign in now.");
     }
 

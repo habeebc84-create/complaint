@@ -106,6 +106,22 @@ public class AdminController {
     public ResponseEntity<byte[]> pdf(ComplaintQueryService.Filter f) { return ReportSupport.pdf(reports, CurrentUser.get(), f); }
 
     // ---------------------------------------------------------------- students
+    public record StudentForm(
+            @NotBlank @Size(min = 2, max = 120) String fullName,
+            @NotBlank @Pattern(regexp = "^[A-Za-z0-9/-]{4,30}$", message = "Use 4–30 letters, digits, / or -") String registerNumber,
+            @NotBlank @Size(max = 120) String department,
+            @NotBlank @Email @Size(max = 190) String email,
+            @NotBlank @Size(max = 32) String phone,
+            @NotBlank @Size(max = 200) String temporaryPassword) {}
+
+    @PostMapping("/students")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> createStudent(@Valid @RequestBody StudentForm form) {
+        var user = accounts.createStudent(new AccountService.StudentDetails(form.fullName(), form.registerNumber(),
+                form.department(), form.email(), form.phone()), form.temporaryPassword());
+        return Map.of("id", user.id, "message", "Student account created. The student must change the password at first sign-in.");
+    }
+
     @GetMapping("/students")
     public Map<String, Object> students(@RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page) {
         var p = new MapSqlParameterSource();

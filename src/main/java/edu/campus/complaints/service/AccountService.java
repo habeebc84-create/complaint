@@ -25,14 +25,22 @@ public class AccountService {
         this.encoder = encoder;
     }
 
-    public record StudentSignup(String fullName, String registerNumber, String department, String email,
-                                String phone, String password, String confirmPassword) {}
+    public record StudentDetails(String fullName, String registerNumber, String department, String email, String phone) {}
 
-    /** Public self-registration. The role is always STUDENT, never taken from the request. */
+    /** Public self-registration always creates a student account. */
     @Transactional
-    public User registerStudent(StudentSignup s) {
-        if (!s.password().equals(s.confirmPassword())) throw ApiException.badRequest("Passwords do not match");
-        PasswordPolicy.check(s.password());
+    public User registerStudent(StudentDetails s, String password, String confirmPassword) {
+        if (!password.equals(confirmPassword)) throw ApiException.badRequest("Passwords do not match");
+        return saveStudent(s, password, false);
+    }
+
+    @Transactional
+    public User createStudent(StudentDetails s, String temporaryPassword) {
+        return saveStudent(s, temporaryPassword, true);
+    }
+
+    private User saveStudent(StudentDetails s, String password, boolean mustChangePassword) {
+        PasswordPolicy.check(password);
         String email = s.email().trim().toLowerCase(Locale.ROOT);
         String reg = s.registerNumber().trim().toUpperCase(Locale.ROOT);
         // Same message for both duplicates so the form does not reveal which accounts exist.
@@ -43,7 +51,8 @@ public class AccountService {
         u.fullName = s.fullName().trim();
         u.phone = studentPhone(s.phone());
         u.role = Role.STUDENT;
-        u.passwordHash = encoder.encode(s.password());
+        u.mustChangePassword = mustChangePassword;
+        u.passwordHash = encoder.encode(password);
         users.save(u);
         Student st = new Student();
         st.userId = u.id;

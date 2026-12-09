@@ -43,7 +43,26 @@ export const adminPages = {
     const path = root + "/students" + qs({ q, page: params.get("page") });
     const render = async () => {
       const { items, total, page, size } = await api(path);
+      const create = form("Create student", [h("div", { class: "grid-2" },
+        field("Full name", "fullName", { required: true, minlength: 2, maxlength: 120 }),
+        field("Register number", "registerNumber", {
+          required: true, pattern: "[A-Za-z0-9\\/\\-]{4,30}", maxlength: 30,
+          hint: "4–30 letters, digits, slashes or hyphens.",
+        }),
+        field("Department / programme", "department", { required: true, maxlength: 120 }),
+        field("Email", "email", { type: "email", required: true, maxlength: 190 }),
+        field("Phone number", "phone", {
+          type: "tel", required: true, maxlength: 32, hint: "10–15 digits, with optional formatting.",
+        }),
+        password("Temporary password", "temporaryPassword", "new-password"),
+      )], (data) => post(root + "/students", data), async () => {
+        create.reset();
+        await render();
+      });
       content.replaceChildren(
+        panel("New student account",
+          h("p", { class: "muted" }, "The student can sign in with their email or register number and must set a new password on first sign-in."),
+          create),
         panel("Search students", form("Search", [field("Name, email or register number", "q", { value: q })],
           (data) => { location.href = "/admin/students.html" + qs(data); })),
         panel("Student accounts", table(["Name", "Register number", "Email", "Complaints", "Status", "Action"],
