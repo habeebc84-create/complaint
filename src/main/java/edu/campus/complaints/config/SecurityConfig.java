@@ -80,9 +80,9 @@ public class SecurityConfig {
         String path = req.getRequestURI();
         if (path.startsWith("/api/")) {
             json(res, 401, "UNAUTHENTICATED", "Please sign in");
-        } else if (path.startsWith("/admin/")) {
+        } else if (path.equals("/admin") || path.startsWith("/admin/")) {
             res.sendRedirect("/admin-login.html");
-        } else if (path.startsWith("/department/")) {
+        } else if (path.equals("/department") || path.startsWith("/department/")) {
             res.sendRedirect("/department-login.html");
         } else {
             res.sendRedirect("/student-login.html?next=" + java.net.URLEncoder.encode(path, java.nio.charset.StandardCharsets.UTF_8));

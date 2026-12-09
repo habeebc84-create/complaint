@@ -2,12 +2,9 @@ import { cp, mkdir, writeFile } from "node:fs/promises";
 
 // Default: the live Render backend (public URL, not a secret). Override with COMPLAINT_BACKEND_URL.
 const value = process.env.COMPLAINT_BACKEND_URL || "https://campus-complaints-0eam.onrender.com";
-let backend;
-if (value) {
-  backend = URL.parse(value);
-  if (!backend || backend.protocol !== "https:" || backend.href !== backend.origin + "/") {
-    throw new Error("Set COMPLAINT_BACKEND_URL to the HTTPS origin of the Spring Boot app.");
-  }
+const backend = URL.parse(value);
+if (!backend || backend.protocol !== "https:" || backend.href !== backend.origin + "/") {
+  throw new Error("Set COMPLAINT_BACKEND_URL to the HTTPS origin of the Spring Boot app.");
 }
 
 const headers = {
@@ -24,8 +21,10 @@ await cp("src/main/resources/static", output + "/static", { recursive: true });
 await writeFile(output + "/config.json", JSON.stringify({
   version: 3,
   routes: [
-    ...(backend ? [{ src: "/api/(.*)", dest: backend.origin + "/api/$1" }] : []),
+    { src: "/api/(.*)", dest: backend.origin + "/api/$1" },
     { src: "/(.*)", headers, continue: true },
+    { src: "^/((?:student|admin|department)-login|register)/?$", dest: "/$1.html" },
+    { src: "^/(student|admin|department)(?:/dashboard)?/?$", dest: "/$1/dashboard.html" },
     { src: "/", dest: "/index.html" },
     { handle: "filesystem" },
   ],
