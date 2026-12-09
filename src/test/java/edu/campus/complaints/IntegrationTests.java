@@ -1,6 +1,7 @@
 package edu.campus.complaints;
 
 import edu.campus.complaints.security.LoginThrottle;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,6 +91,20 @@ class IntegrationTests {
     }
 
     // ------------------------------------------------------------------ auth
+    @Test void shortAccountLinksResolveToSignInAndDashboard() throws Exception {
+        for (String portal : List.of("student", "admin", "department")) {
+            mvc.perform(get("/" + portal + "-login?expired=1"))
+                    .andExpect(redirectedUrl("/" + portal + "-login.html?expired=1"));
+            mvc.perform(get("/" + portal))
+                    .andExpect(header().string("Location", startsWith("/" + portal + "-login.html")));
+            mvc.perform(get("/" + portal + "/dashboard"))
+                    .andExpect(header().string("Location", startsWith("/" + portal + "-login.html")));
+        }
+        mvc.perform(get("/register/")).andExpect(redirectedUrl("/register.html"));
+        mvc.perform(get("/student/dashboard").session(student("REG9010")))
+                .andExpect(redirectedUrl("/student/dashboard.html"));
+    }
+
     @Test void loginErrorsAreGenericAndPortalMustMatch() throws Exception {
         register("REG1001", "a@test.local");
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
