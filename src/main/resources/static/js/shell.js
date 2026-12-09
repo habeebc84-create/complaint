@@ -62,7 +62,7 @@ export async function boot(role, pageKey, title, render) {
   ME = me;
   const content = h("main", { class: "content", id: "main", tabindex: "-1" });
   const sidebar = h("nav", { class: "sidebar", "aria-label": "Portal navigation" },
-    h("a", { class: "brand", href: "/" }, h("span", { class: "brand-mark" }, icon("shield-check")), h("span", {}, "CampusVoice")),
+    h("a", { class: "brand", href: "/" }, h("span", { class: "brand-mark" }, icon("school")), h("span", {}, "CampusVoice")),
     h("div", { class: "side-section" }, nav.label),
     h("div", { class: "side-nav" }, nav.items.map(([key, label, ic]) =>
       h("a", { href: `${nav.base}/${key}.html`, "aria-current": key === pageKey ? "page" : null }, icon(ic), label))),

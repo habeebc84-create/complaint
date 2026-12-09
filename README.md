@@ -35,7 +35,7 @@ Three roles: **Student**, **Admin**, **Department**.
 - Feedback (1–5 stars + comment), once per resolved complaint.
 - Analytics: by category, status, priority, month, department performance (resolution rate, on-time rate, avg hours, rating).
 - Reports: filtered CSV (formula-injection safe) and PDF (OpenPDF).
-- Dark navy liquid-glass design, light/dark toggle, responsive, `prefers-reduced-motion` respected.
+- Responsive campus services interface with light and dark themes.
 
 ## Tech stack
 | Layer | Choice |
@@ -103,3 +103,5 @@ BCrypt(12) hashing, server-side sessions with fixation protection, CSRF tokens, 
 
 ## Licences
 Chart.js (MIT) and Lucide (ISC) — see `src/main/resources/static/vendor/THIRD-PARTY-LICENSES.txt`.
+
+[Homepage campus photograph](https://images.unsplash.com/photo-1562774053-701939374585) from [Unsplash](https://unsplash.com/license).

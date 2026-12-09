@@ -3,7 +3,7 @@ import { ICONS } from "./icons.js";
 
 document.documentElement.classList.add("js");
 
-// ---------- theme (dark default, remembered per device) ----------
+// ---------- theme (light default, remembered per device) ----------
 const THEME_KEY = "cc-theme";
 export function applyTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -14,10 +14,10 @@ export function applyTheme(t) {
   });
   document.dispatchEvent(new CustomEvent("themechange"));
 }
-export function currentTheme() { return document.documentElement.dataset.theme || "dark"; }
+export function currentTheme() { return document.documentElement.dataset.theme || "light"; }
 (function initTheme() {
-  let t = "dark";
-  try { t = localStorage.getItem(THEME_KEY) || "dark"; } catch { /* ignore */ }
+  let t = "light";
+  try { t = localStorage.getItem(THEME_KEY) || "light"; } catch { /* ignore */ }
   document.documentElement.dataset.theme = t;
 })();
 export function bindThemeToggles() {
@@ -228,16 +228,6 @@ export function confirmDialog(title, message, okLabel = "Confirm") {
     document.body.append(d);
     d.showModal();
   });
-}
-
-// ---------- scroll reveal (respects reduced motion via CSS) ----------
-export function initReveal() {
-  const els = $$(".reveal");
-  if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.12 });
-  els.forEach((e) => io.observe(e));
 }
 
 /** Count-up animation for dashboard numbers (instant when reduced motion is preferred). */
