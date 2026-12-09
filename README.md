@@ -18,7 +18,7 @@ Three roles: **Student**, **Admin**, **Department**.
 | Analytics (live from DB) + PDF / CSV reports | ✅ Done + tested |
 | Public website (home, about, how it works, contact, login × 3, register, public tracker) | ✅ Built (HTML/CSS/JS) — browser-checked only via HTTP, not on a real phone |
 | Student / Admin / Department portals | Dashboards, complaint workflows, notifications, settings, reports, and administration use the live Spring Boot API. |
-| Demo data profile (`demo`) | 🚧 In progress |
+| Demo accounts (`demo` profile) | Administrator and Maintenance department sign-ins for a separate demo database. |
 | Deployment (Render) | ⏳ Not deployed — files are ready (`Dockerfile`, `render.yaml`); needs your own accounts |
 
 ## Features
@@ -96,7 +96,18 @@ To use Vercel for the frontend, deploy the backend to Render first. In the Verce
 | `APP_CAMPUS_NAME`, `APP_SUPPORT_EMAIL` | no | shown on the site / contact page |
 | `APP_TIME_ZONE` | no | default `Asia/Kolkata` |
 | `PORT` | set by host | default 8080 |
-| `SPRING_PROFILES_ACTIVE=demo` + `DEMO_PASSWORD` | no | optional labelled demo data (in progress) |
+| `SPRING_PROFILES_ACTIVE=demo` + `DEMO_PASSWORD` | no | creates the two staff demo accounts on first startup |
+
+## Demo staff accounts
+
+Point `DB_URL` at a separate demo database, set `SPRING_PROFILES_ACTIVE=demo`, and set `DEMO_PASSWORD` to a password with at least 10 characters, including a letter and a digit. Start the app and use that password on either portal.
+
+| Portal | Email |
+|---|---|
+| Admin | `demo.admin@campus.example` |
+| Department (Maintenance & Infrastructure) | `demo.department@campus.example` |
+
+Startup preserves existing accounts and their passwords. Demo accounts can sign in only while the `demo` profile is active.
 
 ## Security notes
 BCrypt(12) hashing, server-side sessions with fixation protection, CSRF tokens, strict CSP (`default-src 'self'`, no inline scripts/styles), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, generic login errors, per-identifier + per-IP throttling (in-memory, per instance), role checks on every endpoint plus ownership checks in the service layer, parameterised SQL only, sort/filter allow-lists, file signature checks, attachments served with `nosniff` and sandbox CSP, CSV formula neutralisation, no stack traces in errors, only `/actuator/health` exposed. No credentials are committed — everything comes from environment variables.

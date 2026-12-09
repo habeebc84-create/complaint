@@ -22,6 +22,8 @@ public class User {
     public Long departmentId;
     @Column(nullable = false)
     public boolean enabled = true;
+    @Column(nullable = false)
+    public boolean demo;
     @Column(name = "must_change_password", nullable = false)
     public boolean mustChangePassword;
     @Column(name = "last_login_at")
