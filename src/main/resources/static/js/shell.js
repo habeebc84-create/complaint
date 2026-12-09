@@ -1,5 +1,5 @@
 // Portal shell: auth guard, sidebar, top bar, notification bell, sign-out.
-import { api, h, icon, $, bindThemeToggles, toast, timeAgo, isBackendOffline, BACKEND_OFFLINE_MSG } from "./lib.js";
+import { api, h, icon, bindThemeToggles, toast, timeAgo, isBackendOffline, BACKEND_OFFLINE_MSG } from "./lib.js";
 
 const NAV = {
   STUDENT: {
@@ -54,6 +54,11 @@ export async function boot(role, pageKey, title, render) {
     location.replace(`${nav.login}?next=${encodeURIComponent(location.pathname + location.search)}`);
     return;
   }
+  const accountPage = role === "DEPARTMENT" ? "profile" : "settings";
+  if (me.mustChangePassword && pageKey !== accountPage) {
+    location.replace(`${nav.base}/${accountPage}.html?changePassword=1`);
+    return;
+  }
   ME = me;
   const content = h("main", { class: "content", id: "main", tabindex: "-1" });
   const sidebar = h("nav", { class: "sidebar", "aria-label": "Portal navigation" },
@@ -101,18 +106,19 @@ export async function boot(role, pageKey, title, render) {
 }
 
 async function logout() {
-  try { await api("/api/auth/logout", { method: "POST" }); } catch { /* ignore */ }
-  location.href = "/";
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+    location.href = "/";
+  } catch (error) {
+    toast(error.message, "err");
+  }
 }
 
 /** Notification centre (shared by all portals). */
 export async function renderNotifications(content, basePath) {
   const list = h("div", { class: "glass" });
   const markAll = h("button", { class: "btn btn-sm", onclick: async () => {
-    await api("/api/notifications/read-all", { method: "POST" });
-    toast("All notifications marked as read");
-    document.dispatchEvent(new Event("notifications-changed"));
-    load();
+    await markRead("/api/notifications/read-all");
   } }, icon("check"), "Mark all read");
   content.append(h("div", { class: "panel-head" }, h("p", { class: "muted", style: "margin:0" }, "Updates about your complaints and assignments."), markAll), list);
   const ICON_BY_TYPE = { SUBMITTED: "send", NEW_COMPLAINT: "file-plus-2", ASSIGNED: "building-2", STATUS: "activity", RESOLVED: "check-circle-2",
@@ -130,12 +136,19 @@ export async function renderNotifications(content, basePath) {
         h("div", { class: "btn-row" },
           n.complaintCode ? h("a", { class: "btn btn-sm", href: `${basePath}/complaint.html?id=${encodeURIComponent(n.complaintCode)}` }, "Open") : null,
           n.read ? null : h("button", { class: "btn btn-sm btn-ghost", "aria-label": "Mark as read", onclick: async () => {
-            await api(`/api/notifications/${n.id}/read`, { method: "POST" });
-            document.dispatchEvent(new Event("notifications-changed"));
-            load();
+            await markRead(`/api/notifications/${n.id}/read`);
           } }, icon("check"))));
       return row;
     }));
+  }
+  async function markRead(path) {
+    try {
+      await api(path, { method: "POST" });
+      document.dispatchEvent(new Event("notifications-changed"));
+      await load();
+    } catch (error) {
+      toast(error.message, "err");
+    }
   }
   function empty() { return h("div", { class: "empty" }, icon("bell", "icon icon-lg"), h("p", {}, "No notifications yet.")); }
   await load();
