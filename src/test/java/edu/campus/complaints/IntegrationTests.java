@@ -145,6 +145,47 @@ class IntegrationTests {
                 .andExpect(jsonPath("$.phone").value("+911234567890"));
     }
 
+    @Test void adminCreatesStudentWithTemporaryPassword() throws Exception {
+        var admin = admin();
+        var staff = departmentUser(admin, deptId("MAINT"), "staff-create-test@test.local");
+        String form = """
+                {"fullName":"New Student","registerNumber":"2026/CSE-07","department":"Engineering",
+                 "email":"new-student@test.local","phone":"+91 (12345) 67890","temporaryPassword":"StudentTemp123"}
+                """;
+
+        for (var session : List.of(student("REG7015"), staff)) {
+            mvc.perform(post("/api/admin/students").session(session).with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(form))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(post("/api/admin/students").session(admin).contentType(MediaType.APPLICATION_JSON).content(form))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/students").session(admin).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(form))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.temporaryPassword").doesNotExist());
+        mvc.perform(post("/api/admin/students").session(admin).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(form.replace("new-student@", "other-student@")))
+                .andExpect(status().isConflict());
+
+        mvc.perform(get("/api/admin/students").param("q", "2026/CSE-07").session(admin))
+                .andExpect(jsonPath("$.items[0].email").value("new-student@test.local"))
+                .andExpect(jsonPath("$.items[0].phone").value("+911234567890"));
+        var student = login("2026/CSE-07", "StudentTemp123", "STUDENT");
+        mvc.perform(get("/api/auth/me").session(student))
+                .andExpect(jsonPath("$.mustChangePassword").value(true));
+        mvc.perform(get("/api/student/dashboard").session(student))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("PASSWORD_CHANGE_REQUIRED"));
+        mvc.perform(post("/api/me/password").session(student).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"currentPassword":"StudentTemp123","newPassword":"StudentNew123"}
+                                """))
+                .andExpect(status().isOk());
+        var updated = login("new-student@test.local", "StudentNew123", "STUDENT");
+        mvc.perform(get("/api/student/dashboard").session(updated)).andExpect(status().isOk());
+    }
+
     @Test void duplicateRegistrationRejectedAndRoleCannotBeChosen() throws Exception {
         register("REG2001", "dup@test.local");
         mvc.perform(post("/api/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
