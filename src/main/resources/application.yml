@@ -68,6 +68,7 @@ app:
     email: ${ADMIN_BOOTSTRAP_EMAIL:}
     password: ${ADMIN_BOOTSTRAP_PASSWORD:}
     name: ${ADMIN_BOOTSTRAP_NAME:System Administrator}
+    reset: ${ADMIN_BOOTSTRAP_RESET:false}
   demo:
     password: ${DEMO_PASSWORD:}
 

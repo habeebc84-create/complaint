@@ -26,20 +26,30 @@ public class AdminBootstrap implements ApplicationRunner {
     private final String email;
     private final String password;
     private final String name;
+    private final boolean reset;
 
     public AdminBootstrap(UserRepository users, AccountService accounts,
                           @Value("${app.bootstrap-admin.email:}") String email,
                           @Value("${app.bootstrap-admin.password:}") String password,
-                          @Value("${app.bootstrap-admin.name:System Administrator}") String name) {
+                          @Value("${app.bootstrap-admin.name:System Administrator}") String name,
+                          @Value("${app.bootstrap-admin.reset:false}") boolean reset) {
         this.users = users;
         this.accounts = accounts;
         this.email = email;
         this.password = password;
         this.name = name;
+        this.reset = reset;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (reset && !email.isBlank() && !password.isBlank()) {
+            // One-time recovery: ADMIN_BOOTSTRAP_RESET=true re-sets the password of the
+            // bootstrap admin account (only that email, only if it is an admin).
+            accounts.resetAdminPassword(email, password);
+            log.warn("Administrator password re-set from ADMIN_BOOTSTRAP_PASSWORD for {}. Remove ADMIN_BOOTSTRAP_RESET and ADMIN_BOOTSTRAP_PASSWORD now.", email);
+            return;
+        }
         if (users.existsByRoleAndDemoFalse(Role.ADMIN)) return;
         if (email.isBlank() || password.isBlank()) {
             log.warn("No administrator exists. Set ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD and restart to create one.");

@@ -90,6 +90,19 @@ public class AccountService {
         return u;
     }
 
+    /** Recovery path used only by AdminBootstrap when ADMIN_BOOTSTRAP_RESET=true. */
+    @Transactional
+    public void resetAdminPassword(String email, String password) {
+        PasswordPolicy.check(password);
+        User u = users.findByEmailIgnoreCase(email.trim()).orElse(null);
+        if (u == null) { createAdmin("Admin", email, password, false); return; }
+        if (u.role != Role.ADMIN) throw new IllegalStateException("Bootstrap email belongs to a non-admin account");
+        u.passwordHash = encoder.encode(password);
+        u.mustChangePassword = false;
+        u.enabled = true;
+        users.save(u);
+    }
+
     /** Department staff accounts are created by an admin with a temporary password. */
     @Transactional
     public User createDepartmentStaff(Long departmentId, String fullName, String email, String phone, String tempPassword) {
