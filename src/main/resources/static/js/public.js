@@ -1,12 +1,11 @@
-// Public site: nav, theme, reveal, config-driven text, public tracker, login and registration forms.
-import { api, h, $, hydrateIcons, bindThemeToggles, initReveal,
+// Public site: nav, theme, config-driven text, public tracker, login and registration forms.
+import { api, h, $, hydrateIcons, bindThemeToggles,
   showError, fieldErrors, busy, safeNext, ApiError } from "./lib.js";
 
 import { renderTrack } from "./tracker.js";
 
 hydrateIcons();
 bindThemeToggles();
-initReveal();
 document.querySelectorAll("[data-year]").forEach((e) => (e.textContent = new Date().getFullYear()));
 
 const toggle = $(".nav-toggle");

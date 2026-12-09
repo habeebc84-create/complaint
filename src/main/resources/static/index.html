@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Submit, track and resolve campus complaints online — a transparent, role-based complaint management system for students, administrators and departments.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="/index.html">
-<meta name="theme-color" content="#070b1a">
+<meta name="theme-color" content="#182d27">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CampusVoice">
 <meta property="og:title" content="CampusVoice — Digital Campus Complaint Tracking and Resolution System">
@@ -21,111 +21,81 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="demo-banner" data-demo-banner hidden role="note">Demo mode — sample data is shown for demonstration only.</div>
+<div class="campus-bar">
+  <div class="container"><span>Campus Services</span><span><a href="/department-login.html">Department login</a><a href="/admin-login.html">Admin login</a></span></div>
+</div>
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
-    <a class="brand" href="/"><span class="brand-mark"><i data-icon="shield-check"></i></span><span>CampusVoice</span></a>
+    <a class="brand" href="/"><span class="brand-mark"><i data-icon="school"></i></span><span>CampusVoice</span></a>
     <button class="btn btn-icon btn-ghost nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><i data-icon="menu"></i></button>
     <div class="nav-links" id="nav-links">
-      <a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/how-it-works.html">How it works</a><a href="/contact.html">Contact</a>
-      <a href="/student-login.html">Student login</a>
-      <button class="btn btn-icon btn-ghost" data-theme-toggle aria-label="Toggle theme"></button>
-      <a class="btn btn-primary btn-sm" href="/register.html">Register</a>
+      <a href="/" aria-current="page">Home</a>
+      <a href="/how-it-works.html">How it works</a>
+      <a href="/contact.html">Contact</a>
+      <button class="btn btn-icon btn-ghost" data-theme-toggle aria-label="Toggle theme"><i data-icon="moon"></i></button>
+      <a class="btn btn-primary" href="/student-login.html">Student sign-in <i data-icon="arrow-right"></i></a>
     </div>
   </nav>
 </header>
 <main id="main">
-<section class="hero">
-  <div class="container split">
-    <div class="reveal">
-      <p class="eyebrow">Digital Campus Complaint Tracking and Resolution System</p>
-      <h1>Your Campus. <span class="grad-text">Your Voice.</span> Your Solution.</h1>
-      <p class="lead">Submit, track and resolve campus complaints through one transparent and efficient digital platform.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="/student/submit.html"><i data-icon="file-plus-2"></i> Submit Complaint</a>
-        <a class="btn" href="#track"><i data-icon="search"></i> Track Complaint</a>
-        <a class="btn btn-ghost" href="/admin-login.html"><i data-icon="shield-check"></i> Admin Login</a>
+  <section class="campus-hero" aria-labelledby="home-title">
+    <div class="container campus-hero-layout">
+      <div class="campus-intro">
+        <p class="campus-kicker">Student services</p>
+        <h1 id="home-title">Report a campus issue</h1>
+        <p>Tell us what needs attention on campus, from broken classroom equipment to Wi-Fi or hostel issues.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/student/submit.html">Submit a complaint <i data-icon="arrow-right"></i></a>
+          <a class="registration-link" href="/register.html">Create a student account</a>
+        </div>
       </div>
+      <img class="campus-photo" src="/img/campus.webp" width="1200" height="800" alt="University building across a tree-lined lawn" fetchpriority="high">
     </div>
-    <div class="hero-visual glass float reveal" aria-hidden="true">
-      <div class="mock-grid">
-        <div class="glass card"><span class="badge b-in_progress">In Progress</span><p class="mono small">CMP-2026-00042</p><div class="mock-line"></div><div class="mock-line w60"></div></div>
-        <div class="glass card"><span class="badge b-resolved">Resolved</span><p class="mono small">CMP-2026-00039</p><div class="mock-line"></div><div class="mock-line w60"></div></div>
-        <div class="glass card"><span class="badge b-critical">Critical</span><p class="mono small">CMP-2026-00045</p><div class="mock-line"></div><div class="mock-line w60"></div></div>
-        <div class="glass card"><span class="badge b-pending">Pending</span><p class="mono small">CMP-2026-00046</p><div class="mock-line"></div><div class="mock-line w60"></div></div>
+  </section>
+  <section class="campus-tracker" id="track" aria-labelledby="track-h">
+    <div class="container tracker-layout">
+      <div>
+        <h2 id="track-h">Track a complaint</h2>
+        <p>Use the complaint ID you received after submitting. You can check the status without signing in.</p>
       </div>
-      <p class="faint small center mt-s">Illustration</p>
-    </div>
-  </div>
-</section>
-<section class="section" id="track" aria-labelledby="track-h">
-  <div class="container">
-    <div class="glass card reveal narrow">
-      <h2 id="track-h"><i data-icon="search"></i> Track a complaint</h2>
-      <p class="muted">Enter your complaint ID to see its current status. No sign-in needed; personal details are never shown here.</p>
-      <div class="toolbar" role="search">
-        <div class="field grow"><label for="track-code">Complaint ID</label><input id="track-code" name="code" placeholder="CMP-2026-00001" autocomplete="off" spellcheck="false" maxlength="20" pattern="[Cc][Mm][Pp]-\d{4}-\d{5,}"></div>
-        <button class="btn btn-primary" id="track-btn" type="button"><i data-icon="search"></i> Track</button>
+      <div class="tracker-controls">
+        <div class="toolbar" role="search" aria-label="Find a complaint">
+          <div class="field grow">
+            <label for="track-code">Complaint ID</label>
+            <input id="track-code" name="code" placeholder="CMP-2026-00001" autocomplete="off" spellcheck="false" maxlength="24">
+          </div>
+          <button class="btn btn-primary" id="track-btn" type="button"><i data-icon="search"></i> Check status</button>
+        </div>
       </div>
       <div id="track-result" aria-live="polite"></div>
     </div>
-  </div>
-</section>
-<section class="section" aria-labelledby="how-h"><div class="container">
-  <div class="section-head reveal"><h2 id="how-h">How it works</h2><p class="muted">Five clear steps from problem to fix — every one of them visible to the student.</p></div>
-  <ol class="steps"><li class="step glass reveal"><span class="num">1</span><h3>Register</h3><p class="muted small">Create a student account with your register number and campus email.</p></li><li class="step glass reveal"><span class="num">2</span><h3>Submit</h3><p class="muted small">Choose a category, describe the issue, add the location and any photos.</p></li><li class="step glass reveal"><span class="num">3</span><h3>Assigned</h3><p class="muted small">The admin reviews it, sets the priority and assigns the right department.</p></li><li class="step glass reveal"><span class="num">4</span><h3>In progress</h3><p class="muted small">The department starts work and posts updates you can follow.</p></li><li class="step glass reveal"><span class="num">5</span><h3>Resolved</h3><p class="muted small">You get notified with resolution notes and can rate the outcome.</p></li></ol>
-</div></section>
-<section class="section" aria-labelledby="feat-h"><div class="container">
-  <div class="section-head reveal"><h2 id="feat-h">Key features</h2><p class="muted">Everything a campus needs to handle complaints properly, without paperwork.</p></div>
-  <div class="feature-grid"><article class="feature glass reveal"><div class="ico"><i data-icon="file-plus-2"></i></div><h3>Online complaint submission</h3><p>Describe the problem, add the location, attach photos or documents and submit in under a minute.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="search"></i></div><h3>Real-time tracking</h3><p>Every complaint gets an ID like CMP-2026-00001 and a live timeline from submission to resolution.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="building-2"></i></div><h3>Department assignment</h3><p>The admin routes each complaint to the department responsible, with priority and a deadline.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="bell"></i></div><h3>Instant notifications</h3><p>Students, admins and departments are notified in-app at every status change.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="timer"></i></div><h3>SLA and overdue flags</h3><p>Each priority has a target resolution time; overdue complaints are flagged automatically.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="bar-chart-3"></i></div><h3>Analytics and reports</h3><p>Live charts by category, status, priority, month and department, plus PDF and CSV exports.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="eye-off"></i></div><h3>Anonymous option</h3><p>Students can hide their name from the department handling the complaint.</p></article><article class="feature glass reveal"><div class="ico"><i data-icon="message-square-heart"></i></div><h3>Feedback and ratings</h3><p>Rate each resolution so the campus knows which services are working.</p></article></div>
-</div></section>
-<section class="section" aria-labelledby="cat-h"><div class="container">
-  <div class="section-head reveal"><h2 id="cat-h">Complaint categories</h2><p class="muted">Each category is routed to the department that can fix it.</p></div>
-  <div class="cat-grid"><div class="cat glass reveal"><i data-icon="school"></i><div><h3>Classroom Issues</h3><p class="muted small">Broken benches, projectors, boards, fans and lighting.</p></div></div><div class="cat glass reveal"><i data-icon="flask-conical"></i><div><h3>Laboratory Issues</h3><p class="muted small">Faulty equipment, missing apparatus, unsafe setups.</p></div></div><div class="cat glass reveal"><i data-icon="bed-double"></i><div><h3>Hostel Issues</h3><p class="muted small">Rooms, mess, furniture, security and housekeeping.</p></div></div><div class="cat glass reveal"><i data-icon="library"></i><div><h3>Library Issues</h3><p class="muted small">Books, seating, digital access and timings.</p></div></div><div class="cat glass reveal"><i data-icon="wifi"></i><div><h3>Internet and Wi-Fi</h3><p class="muted small">Dead zones, slow speeds, login and outage problems.</p></div></div><div class="cat glass reveal"><i data-icon="zap"></i><div><h3>Electrical Problems</h3><p class="muted small">Power cuts, sockets, wiring and lighting faults.</p></div></div><div class="cat glass reveal"><i data-icon="droplets"></i><div><h3>Water Supply</h3><p class="muted small">Drinking water, leaks, low pressure and purifiers.</p></div></div><div class="cat glass reveal"><i data-icon="sparkles"></i><div><h3>Sanitation</h3><p class="muted small">Washrooms, waste disposal and cleanliness.</p></div></div><div class="cat glass reveal"><i data-icon="bus"></i><div><h3>Transportation</h3><p class="muted small">Bus timings, routes, crowding and safety.</p></div></div><div class="cat glass reveal"><i data-icon="construction"></i><div><h3>Infrastructure</h3><p class="muted small">Buildings, roads, ramps, lifts and campus grounds.</p></div></div><div class="cat glass reveal"><i data-icon="help-circle"></i><div><h3>Other</h3><p class="muted small">Anything else that needs the administration's attention.</p></div></div></div>
-</div></section>
-<section class="section" aria-labelledby="tt-h"><div class="container split">
-  <div class="reveal"><h2 id="tt-h">Transparent tracking</h2><p class="muted">Students see exactly where their complaint is: submitted, reviewed, assigned, in progress, resolved — with time stamps and the department's updates. Nothing disappears into a drawer.</p>
-  <ul class="muted"><li>Unique complaint IDs like CMP-2026-00001</li><li>Full status history with who changed what and when</li><li>Notifications at every step</li></ul></div>
-  <div class="glass card reveal"><ol class="timeline">
-    <li class="done"><span class="node"></span><div class="t-title">Submitted</div><div class="t-time">Student</div></li>
-    <li class="done"><span class="node"></span><div class="t-title">Reviewed</div><div class="t-time">Administration</div></li>
-    <li class="done"><span class="node"></span><div class="t-title">Assigned to Maintenance</div><div class="t-time">Priority: High</div></li>
-    <li class="current"><span class="node"></span><div class="t-title">In progress</div><div class="t-time">Department update</div></li>
-    <li><span class="node"></span><div class="t-title">Resolved</div><div class="t-time">With resolution notes</div></li>
-  </ol><p class="faint small">Illustration</p></div>
-</div></section>
-<section class="section" aria-labelledby="dm-h"><div class="container split">
-  <div class="glass card reveal"><h3><i data-icon="building-2"></i> Department portal</h3><p class="muted">Each department sees only the complaints assigned to it, sorted by priority and deadline. Staff update the status, add notes and upload proof of resolution.</p></div>
-  <div class="reveal"><h2 id="dm-h">Department management</h2><p class="muted">The administrator creates departments and staff logins, assigns complaints, sets priorities and can re-route a complaint at any time. Every assignment is recorded.</p></div>
-</div></section>
-<section class="section" aria-labelledby="an-h"><div class="container split">
-  <div class="reveal"><h2 id="an-h">Analytics and insights</h2><p class="muted">Live charts built from real records: complaints by category, status and priority, monthly trends, department performance, average resolution time, on-time rate and student satisfaction. Export any filtered view as a PDF or CSV report.</p></div>
-  <div class="glass card reveal"><div class="stat-grid">
-    <div class="stat"><span class="label">Resolution rate</span><span class="value">%</span><span class="sub">per department</span></div>
-    <div class="stat"><span class="label">Avg. resolution</span><span class="value">h</span><span class="sub">hours, live</span></div>
-    <div class="stat"><span class="label">On-time</span><span class="value">SLA</span><span class="sub">vs target</span></div>
-    <div class="stat"><span class="label">Satisfaction</span><span class="value">★</span><span class="sub">student ratings</span></div>
-  </div></div>
-</div></section>
-<section class="section faq" aria-labelledby="faq-h"><div class="container narrow">
-  <div class="section-head reveal"><h2 id="faq-h">Frequently asked questions</h2></div>
-  <details><summary>Who can submit a complaint?</summary><p>Any registered student. Create an account with your register number and email, then sign in to the Student Portal.</p></details><details><summary>Can I track a complaint without signing in?</summary><p>Yes. Enter your complaint ID (for example CMP-2026-00001) in the tracker on this page. It shows the status and timeline only — never your name or the details you wrote.</p></details><details><summary>Will the department see my name?</summary><p>Only if you want it to. Tick “Hide my name from the department” when submitting and the department sees “Anonymous student”. The administration can still see who submitted it, so misuse can be handled.</p></details><details><summary>What files can I attach?</summary><p>Up to 5 files of 5 MB each: JPG, PNG, WebP images, PDF or DOCX documents. Files are checked by their actual content, not just the extension.</p></details><details><summary>How long will it take?</summary><p>Each priority has a target: Critical 24 hours, High 48 hours, Medium 4 days, Low 7 days. Complaints past their target are flagged as overdue for the admin.</p></details><details><summary>How do departments get access?</summary><p>Department logins are created by the administrator. Staff must change the temporary password on first sign-in.</p></details>
-</div></section>
-<section class="section"><div class="container"><div class="cta-band glass reveal">
-  <h2>Something on campus needs fixing?</h2><p class="muted">Raise it in a minute and follow it to the end.</p>
-  <div class="btn-row center-row"><a class="btn btn-primary" href="/register.html">Create student account</a><a class="btn" href="/student-login.html">Student login</a></div>
-</div></div></section>
+  </section>
+  <section class="campus-resources" aria-labelledby="resources-title">
+    <div class="container">
+      <h2 id="resources-title">Common campus issues</h2>
+      <ul class="issue-list">
+        <li><i data-icon="school"></i><div><h3>Classrooms and labs</h3><p>Projectors, furniture, lighting, and equipment.</p></div></li>
+        <li><i data-icon="wifi"></i><div><h3>Internet and Wi-Fi</h3><p>Outages, slow speeds, and trouble signing in.</p></div></li>
+        <li><i data-icon="bed-double"></i><div><h3>Hostels and facilities</h3><p>Rooms, washrooms, water supply, and maintenance.</p></div></li>
+      </ul>
+      <div class="campus-help">
+        <div><h2>What happens after I submit?</h2><p>Campus staff review your complaint and route it to the responsible department. You can follow updates with your complaint ID.</p></div>
+        <a class="btn" href="/how-it-works.html">How it works <i data-icon="arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="site-footer">
   <div class="container cols">
     <div>
-      <a class="brand" href="/"><span class="brand-mark"><i data-icon="shield-check"></i></span><span>CampusVoice</span></a>
-      <p class="muted small">Digital Campus Complaint Tracking and Resolution System. Raise issues, follow every step, and see them resolved.</p>
+      <a class="brand" href="/"><span class="brand-mark"><i data-icon="school"></i></span><span>CampusVoice</span></a>
+      <p class="muted small">Campus complaint reporting and tracking.</p>
     </div>
     <div><h3 class="small">Students</h3><a href="/register.html">Create account</a><br><a href="/student-login.html">Student login</a><br><a href="/#track">Track a complaint</a></div>
     <div><h3 class="small">Staff</h3><a href="/admin-login.html">Admin login</a><br><a href="/department-login.html">Department login</a></div>
     <div><h3 class="small">Learn</h3><a href="/about.html">About</a><br><a href="/how-it-works.html">How it works</a><br><a href="/contact.html">Contact</a></div>
   </div>
-  <div class="container"><p class="faint small">&copy; <span data-year></span> <span data-campus-name>Campus</span>. Built for transparent campus administration.</p></div>
+  <div class="container"><p class="faint small">&copy; <span data-year></span> <span data-campus-name>Campus</span>.</p></div>
 </footer>
 <script type="module" src="/js/public.js"></script>
 </body>
